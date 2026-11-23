@@ -604,11 +604,21 @@ body.yreorder .yarch{opacity:0}
 .tray .chip.thid{opacity:.45}
 .chip.ins-l::before,.chip.ins-r::before{content:"";position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--now)}
 .chip.ins-l::before{left:-5px}.chip.ins-r::before{right:-5px}
+/* refresh: a quiet outlined circle beside the big timer button */
+.rfbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--line) 45%,transparent);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.rfbtn:hover{color:var(--fg);border-color:var(--line)}
+.rfbtn svg.i{width:18px;height:18px}
+/* hatched days: the hatch lies under the content, and labels sit on little paper patches that cover it */
+.wk .day::before{z-index:0}
+.wk .day>*{position:relative;z-index:1}
+.wk:not(.cur) .day .dh>div,.day.off .dh>div,.wk:not(.cur) .day .dh .dtot,.day.off .dh .dtot,.wk:not(.cur) .day .empty,.day.off .empty{background:var(--bg);width:fit-content;padding:0 6px;margin-left:-6px}
+.wk:not(.cur) .day .dh .dtot,.day.off .dh .dtot{margin:0 -6px 0 0}
+.wk:not(.cur) .day .adddy,.day.off .adddy{background:var(--bg)}
 </style>
 
 <div class="top">
   <div class="brand"><h1><img src="data:image/png;base64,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" alt="">Collaba <span>Projects</span></h1><span class="sp"></span><span class="sync" id="sync">Тільки в цьому браузері</span><span class="tlabel">Тема</span><span class="seg" role="group" aria-label="Тема"><button data-act="theme" data-v="light" aria-pressed="true">Світла</button><button data-act="theme" data-v="dark" aria-pressed="false">Темна</button></span></div>
-  <div class="trow"><div class="timer idle" id="timer"></div><div id="tbig"></div></div>
+  <div class="trow"><div class="timer idle" id="timer"></div><div id="tbig"></div><button class="rfbtn" data-act="refresh" title="Оновити програму (якщо після сну показує вчорашній день)" aria-label="Оновити програму"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
   <nav class="tabs" id="tabs" role="tablist">
     <button role="tab" data-tab="plan">Планер</button>
     <button role="tab" data-tab="projects">Проєкти</button>
@@ -1268,7 +1278,7 @@ function clipUnder(){
 }
 let clipRaf=0;
 addEventListener('scroll',()=>{if(!clipRaf)clipRaf=requestAnimationFrame(()=>{clipRaf=0;clipUnder()})},{passive:true});
-addEventListener('resize',clipUnder);
+addEventListener('resize',()=>{const h=document.querySelector('.top')?.offsetHeight||0;document.documentElement.style.setProperty('--toph',h+'px');document.documentElement.style.setProperty('--snap',(h+(document.querySelector('.pbar')?.offsetHeight||0)+14)+'px');placeFrame();clipUnder()});
 /* Called while scrolling: pick the week closest to the middle of the screen and make it the active one. */
 function syncActiveWeek(){
   const wheel=document.getElementById('wheel');if(!wheel)return;
@@ -1459,6 +1469,7 @@ function onClick(e){
   if(!t)return;
   if(t.dataset.tab){ui.scrollWeek=true;ui.tab=t.dataset.tab;ui.menu=null;ui.rec=null;saveUi();renderMain();return}
   const a=t.dataset.act,d=t.dataset;
+  if(a==='refresh'){save();location.reload();return}
   if(a==='start-sel')startTimer(ui.tp);
   else if(a==='pause')pauseTimer();
   else if(a==='resume')resumeTimer();
@@ -1674,5 +1685,9 @@ if(state.lastP&&proj(state.lastP))ui.tp=state.lastP;
 applyTheme();ui.scrollWeek=true;render();tickClock();
 if(HOST){HOST.save(state);window.addEventListener('beforeunload',()=>HOST.save(state))}
 setInterval(tickClock,1000);
+/* After sleep the page can still think it is yesterday: when the date changes (checked every 20 s, and on wake/focus), redraw on today. */
+let shownDay=todayK();
+function dayCheck(){if(todayK()!==shownDay){shownDay=todayK();ui.wk=0;ui.mo=0;ui.scrollWeek=true;ui.ysl=null;render()}}
+setInterval(dayCheck,20000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 setInterval(()=>{const a=document.activeElement;if(state.timer&&state.timer.s&&!ui.menu&&!ui.rec&&!(a&&/INPUT|SELECT/.test(a.tagName)))renderMain()},30000);
 </script>
