@@ -614,6 +614,18 @@ body.yreorder .yarch{opacity:0}
 .wk:not(.cur) .day .dh>div,.day.off .dh>div,.wk:not(.cur) .day .dh .dtot,.day.off .dh .dtot,.wk:not(.cur) .day .empty,.day.off .empty{background:var(--bg);width:fit-content;padding:0 6px;margin-left:-6px}
 .wk:not(.cur) .day .dh .dtot,.day.off .dh .dtot{margin:0 -6px 0 0}
 .wk:not(.cur) .day .adddy,.day.off .adddy{background:var(--bg)}
+/* dark theme: the unfolded card panel is a dark tint of the project ink (it was light paper with light text) */
+:root[data-theme="dark"] .cexp{background:color-mix(in srgb,var(--c) 24%,var(--raised));color:var(--fg)}
+:root[data-theme="dark"] .cexp input[type=text],:root[data-theme="dark"] .cexp input[type=number]{background:color-mix(in srgb,var(--c) 12%,var(--raised));color:var(--fg)}
+:root[data-theme="dark"] .cexp .hchip{color:var(--fg)}
+:root[data-theme="dark"] .cexp .hchip[aria-pressed=true]{color:var(--fg)}
+:root[data-theme="dark"] .cexp .afl,:root[data-theme="dark"] .cexp .btn.ghost{color:var(--muted)}
+/* dark theme: the unfolded card panel is a dark tint of the project ink, so light text and fields read on it */
+:root[data-theme="dark"] .cexp{background:color-mix(in srgb,var(--c) 22%,var(--surface));color:var(--fg)}
+:root[data-theme="dark"] .cexp .afl{color:var(--muted)}
+:root[data-theme="dark"] .cexp input[type=text],:root[data-theme="dark"] .cexp input[type=number]{color:var(--fg)}
+:root[data-theme="dark"] .cexp .hchip{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 30%,transparent)}
+:root[data-theme="dark"] .cexp .hchip[aria-pressed=true]{background:var(--c);color:var(--paper);border-color:var(--c)}
 </style>
 
 <div class="top">
