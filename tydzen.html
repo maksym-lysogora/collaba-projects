@@ -626,6 +626,10 @@ body.yreorder .yarch{opacity:0}
 :root[data-theme="dark"] .cexp input[type=text],:root[data-theme="dark"] .cexp input[type=number]{color:var(--fg)}
 :root[data-theme="dark"] .cexp .hchip{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 30%,transparent)}
 :root[data-theme="dark"] .cexp .hchip[aria-pressed=true]{background:var(--c);color:var(--paper);border-color:var(--c)}
+/* report period stepper: ‹ period name › */
+.pnav{display:inline-flex;align-items:center;gap:4px;margin-left:12px}
+.pnav b{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;min-width:11ch;text-align:center}
+.pnav .ynav:disabled{opacity:.25;cursor:default}
 </style>
 
 <div class="top">
@@ -1379,17 +1383,28 @@ function viewProjects(){
   </div>`;
 }
 
+/* ui.poff steps the chosen period back (negative) or forward from the current one */
 function periodRange(){
-  const n=new Date();
-  if(ui.per==='week'){const a=mondayOf(n);return [a,addDays(a,7),'Цей тиждень']}
-  if(ui.per==='month'){return [new Date(n.getFullYear(),n.getMonth(),1),new Date(n.getFullYear(),n.getMonth()+1,1),MON[n.getMonth()]+' '+n.getFullYear()]}
+  const n=new Date(),o=ui.poff||0;
+  if(ui.per==='week'){const a=addDays(mondayOf(n),o*7),e=addDays(a,6);return [a,addDays(a,7),o?weekTitle(a,e)+' '+e.getFullYear():'Цей тиждень']}
+  if(ui.per==='month'){const a=new Date(n.getFullYear(),n.getMonth()+o,1);return [a,new Date(a.getFullYear(),a.getMonth()+1,1),MON[a.getMonth()]+' '+a.getFullYear()]}
+  if(ui.per==='year'){const y=n.getFullYear()+o;return [new Date(y,0,1),new Date(y+1,0,1),y+' рік']}
   return [new Date(2000,0,1),addDays(sod(n),1),'Весь час'];
 }
 function viewReport(){
   const [a,b,label]=periodRange(),A=a.getTime(),B=b.getTime();
   const tot=totals(A,B),all=sum(tot),rows=Object.entries(tot).sort((x,y)=>y[1]-x[1]);
   let chart='';
-  if(ui.per!=='all'){
+  if(ui.per==='year'){
+    // a year is charted by month
+    const per=[];let mx=1;
+    for(let m=0;m<12;m++){const x=new Date(a.getFullYear(),m,1),y=new Date(a.getFullYear(),m+1,1),t=totals(x.getTime(),y.getTime());per.push({m,t,s:sum(t)});mx=Math.max(mx,sum(t))}
+    const now=new Date();
+    chart=`<div class="chart">${per.map(({m,t,s})=>`<div class="col ${a.getFullYear()===now.getFullYear()&&m===now.getMonth()?'today':''}" title="${MON[m]}: ${fmt(s)}">
+      <span class="v num">${s?Math.round(s/36e5):''}</span>
+      <div class="stack" style="height:${s/mx*100*.78}%">${Object.entries(t).map(([p,ms])=>`<div class="seg1" style="--c:${(proj(p)||{}).color||'#777'};height:${ms/s*100}%"></div>`).join('')}</div>
+      <span class="l">${MON[m].slice(0,3)}</span></div>`).join('')}</div>`;
+  }else if(ui.per!=='all'){
     const n=Math.round((B-A)/864e5),per=[];let mx=1;
     for(let i=0;i<n;i++){const d=addDays(a,i),[x,y]=dayRange(d),t=totals(x,y);per.push({d,t,s:sum(t)});mx=Math.max(mx,sum(t))}
     chart=`<div class="chart">${per.map(({d,t,s})=>`<div class="col ${dk(d)===dk(new Date())?'today':''}" title="${d.getDate()} ${MONG[d.getMonth()]}: ${fmt(s)}">
@@ -1420,7 +1435,8 @@ function viewReport(){
       <button class="btn ghost" type="button" data-act="add-toggle">Скасувати</button>
       ${ui.err?`<div class="err" style="flex-basis:100%">${esc(ui.err)}</div>`:''}</form>`:'';
   return `<div class="row" style="margin-bottom:2px"><div class="seg" role="group" aria-label="Період">
-      ${[['week','Тиждень'],['month','Місяць'],['all','Весь час']].map(([k,t])=>`<button data-act="per" data-per="${k}" aria-pressed="${ui.per===k}">${t}</button>`).join('')}</div>
+      ${[['week','Тиждень'],['month','Місяць'],['year','Рік'],['all','Весь час']].map(([k,t])=>`<button data-act="per" data-per="${k}" aria-pressed="${ui.per===k}">${t}</button>`).join('')}</div>
+      ${ui.per==='all'?'':`<span class="pnav"><button class="ynav" data-act="pnav" data-n="-1" aria-label="Попередній період">‹</button><b>${esc(label)}</b><button class="ynav" data-act="pnav" data-n="1" aria-label="Наступний період" ${(ui.poff||0)>=0?'disabled':''}>›</button>${ui.poff?'<button class="lnk" data-act="pnav" data-n="0">Поточний</button>':''}</span>`}
       <span class="sp"></span><button class="btn" data-act="add-toggle" ${state.projects.length?'':'disabled'}>+ Додати час вручну</button></div>
     <div class="grid2">
       <div class="panel"><h3>${esc(label)}</h3><div class="big num">${fmt(all)}</div>
@@ -1428,7 +1444,7 @@ function viewReport(){
         <div class="bars">${rows.map(([p,ms])=>{const pr=proj(p)||{name:'Видалений проєкт',color:'#777'};return `<div class="bar" style="--c:${pr.color}">
           <div class="bt"><span><span class="dot"></span>${esc(pr.name)}</span><span class="num"><b style="font-weight:500">${fmt(ms)}</b> · ${Math.round(ms/all*100)}%</span></div>
           <div class="track"><div class="fill" style="width:${ms/all*100}%"></div></div></div>`}).join('')||'<div class="empty">За цей період записів немає. Запустіть таймер або додайте час вручну.</div>'}</div></div>
-      <div class="panel"><h3>По днях, години</h3>${chart||'<div class="empty">Графік по днях доступний для тижня й місяця.</div>'}</div>
+      <div class="panel"><h3>${ui.per==='year'?'По місяцях, години':'По днях, години'}</h3>${chart||'<div class="empty">Графік доступний для тижня, місяця й року.</div>'}</div>
     </div>
     <div class="panel log"><h3>Записи часу</h3>${form}${log||'<div class="empty">Записів немає.</div>'}</div>`;
 }
@@ -1546,7 +1562,8 @@ function onClick(e){
     }else ui.confirm=d.p;
     render();
   }
-  else if(a==='per'){ui.per=d.per;saveUi();renderMain()}
+  else if(a==='per'){ui.per=d.per;ui.poff=0;saveUi();renderMain()}
+  else if(a==='pnav'){ui.poff=d.n==='0'?0:Math.min(0,(ui.poff||0)+Number(d.n));renderMain()}
   else if(a==='add-toggle'){ui.adding=!ui.adding;ui.err='';renderMain()}
   else if(a==='del-entry'){state.entries=state.entries.filter(x=>x.id!==d.id);save();renderMain()}
   else if(a==='clear-demo'){if(state.timer){closeSegment();state.timer=null}state={projects:[],plan:{},entries:[],timer:null,keys:state.keys,notified:{},u:0};ui.tp=null;save();render()}
